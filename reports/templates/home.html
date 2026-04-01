@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>🏙 Community Connect</h1>
+
+<div class="card">
+    <h2>Fix your community</h2>
+    <p>Report issues quickly and easily.</p>
+</div>
+
+<div class="card">
+    <h2>📍 Map</h2>
+    <div id="map" style="height:400px;"></div>
+    <p id="mapText">Click map to select location</p>
+</div>
+
+<div class="card">
+    <h2>Select Issue</h2>
+    <div id="categories">
+        <button onclick="selectType(this,'Pothole')">🛣</button>
+        <button onclick="selectType(this,'Water Leak')">💧</button>
+        <button onclick="selectType(this,'Electricity')">💡</button>
+        <button onclick="selectType(this,'Waste')">🗑</button>
+    </div>
+</div>
+
+<div class="card">
+    <a id="reportLink" href="/report/">
+        <button class="green">Report Issue</button>
+    </a>
+</div>
+
+<div class="card">
+    <h2>📊 Stats</h2>
+    <p>Total Reports: {{ reports|length }}</p>
+</div>
+
+<script>
+let selectedType="";
+let selectedLocation=null;
+
+var map=L.map('map').setView([-26.2041,28.0473],13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+let marker;
+
+map.on('click',function(e){
+    if(marker) map.removeLayer(marker);
+
+    marker=L.marker(e.latlng).addTo(map);
+
+    selectedLocation=e.latlng.lat+","+e.latlng.lng;
+    document.getElementById("mapText").innerText="📍 "+selectedLocation;
+
+    updateLink();
+});
+
+function selectType(btn,type){
+    document.querySelectorAll("#categories button").forEach(b=>{
+        b.style.background="#ccc";
+    });
+
+    btn.style.background="#28a745";
+    selectedType=type;
+
+    updateLink();
+}
+
+function updateLink(){
+    let url="/report/?";
+    if(selectedType) url+="type="+selectedType;
+    if(selectedLocation) url+="&location="+selectedLocation;
+
+    document.getElementById("reportLink").href=url;
+}
+</script>
+
+{% endblock %}

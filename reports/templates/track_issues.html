@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>📊 Track Issues</h1>
+
+<form method="POST">
+{% csrf_token %}
+<input type="text" name="reference" pattern="[0-9]+" required>
+<button class="blue">Check</button>
+</form>
+
+{% if status and status != "Not Found" %}
+<script>showNotification("Status: {{ status }}","info");</script>
+{% endif %}
+
+{% if status == "Not Found" %}
+<script>showNotification("Not found","error");</script>
+{% endif %}
+
+<p>
+<span style="
+{% if data.status == 'Pending' %}color:orange;
+{% elif data.status == 'In Progress' %}color:blue;
+{% elif data.status == 'Resolved' %}color:green;
+{% endif %}
+">
+{{ data.status }}
+</span>
+</p>
+
+{% for ref,data in reports.items %}
+<div class="card">
+<p><b>{{ ref }}</b></p>
+<p>{{ data.type }}</p>
+<p>{{ data.status }}</p>
+<p>{{ data.time }}</p>
+</div>
+{% endfor %}
+
+{% endblock %}

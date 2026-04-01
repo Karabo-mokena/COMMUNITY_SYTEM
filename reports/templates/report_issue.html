@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>📝 Report Issue</h1>
+
+{% if location %}
+<p>📍 {{ location }}</p>
+{% endif %}
+
+{% if message %}
+<div class="card">
+    <h3 style="color:green;">✔ Report Submitted!</h3>
+    <p>Your Reference Number:</p>
+    <h2>{{ reference }}</h2>
+</div>
+
+<script>
+    showNotification("Report submitted! Ref: {{ reference }}", "success");
+</script>
+{% endif %}
+
+{% if message %}
+<script>showNotification("Report submitted! Ref: {{ reference }}","success");</script>
+{% endif %}
+
+{% if error %}
+<script>showNotification("{{ error }}","error");</script>
+{% endif %}
+
+<form method="POST">
+{% csrf_token %}
+
+<select name="issue_type" required>
+<option value="">Select Issue</option>
+<option {% if selected_type == "Water Leak" %}selected{% endif %}>Water Leak</option>
+<option {% if selected_type == "Pothole" %}selected{% endif %}>Pothole</option>
+<option {% if selected_type == "Electricity" %}selected{% endif %}>Electricity</option>
+<option {% if selected_type == "Waste" %}selected{% endif %}>Waste</option>
+</select>
+
+<br><br>
+
+<textarea id="description" name="description" required></textarea>
+
+<br><br>
+
+<button type="button" id="micBtn" class="blue" onclick="startSpeech()">🎤 Speak</button>
+
+<br><br>
+
+<input type="file">
+
+<br><br>
+
+<button class="green">Submit</button>
+
+</form>
+
+<style>
+.listening {
+    animation:pulse 1s infinite;
+    background:red!important;
+}
+@keyframes pulse {
+    0%{transform:scale(1);}
+    50%{transform:scale(1.1);}
+    100%{transform:scale(1);}
+}
+</style>
+
+<script>
+function startSpeech(){
+    const btn=document.getElementById("micBtn");
+
+    if(!('webkitSpeechRecognition' in window)){
+        showNotification("Speech not supported","error");
+        return;
+    }
+
+    const r=new webkitSpeechRecognition();
+    r.start();
+
+    btn.classList.add("listening");
+
+    showNotification("Listening...","info");
+
+    r.onresult=function(e){
+        document.getElementById("description").value =
+            e.results[0][0].transcript;
+
+        showNotification("Captured ✔","success");
+    };
+
+    r.onend=function(){
+        btn.classList.remove("listening");
+    };
+
+    r.onerror=function(){
+        btn.classList.remove("listening");
+        showNotification("Error","error");
+    };
+}
+</script>
+
+{% endblock %}
